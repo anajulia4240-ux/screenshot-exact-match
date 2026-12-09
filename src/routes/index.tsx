@@ -46,7 +46,7 @@ export const Route = createFileRoute("/")({
 });
 
 /** Kit em destaque na vitrine (troque o slug para destacar outro). */
-const RECOMMENDED_SLUG = "happy-hair-3-potes-colageno-gratis";
+const RECOMMENDED_SLUG = "fit-hair-3";
 
 const offOf = (p: Product) =>
   p.compareAt > p.price ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
@@ -194,7 +194,7 @@ function ProductCard({ p, featured }: { p: Product; featured?: boolean }) {
     >
       {featured && (
         <div className="absolute inset-x-3 -top-3 z-10 truncate rounded-full bg-primary px-2 py-1 text-[10px] font-black uppercase tracking-wide text-primary-foreground shadow-md sm:text-xs">
-          ⭐ Mais vendido
+          ⭐ Recomendado
         </div>
       )}
       <div className="relative mx-auto mt-2 aspect-square w-full max-w-[220px]">
@@ -211,6 +211,11 @@ function ProductCard({ p, featured }: { p: Product; featured?: boolean }) {
             -{off}%
           </span>
         )}
+        {p.units && (
+          <span className="absolute bottom-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--vb-plum)] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-white shadow-md sm:text-xs">
+            Kit {p.units} potes
+          </span>
+        )}
         <span className="absolute right-0 top-0 flex h-10 w-10 rotate-[-12deg] flex-col items-center justify-center rounded-full border-2 border-dashed border-primary/60 bg-card text-primary shadow-md sm:h-12 sm:w-12">
           <span className="text-[7px] font-extrabold uppercase leading-none sm:text-[8px]">
             Frete
@@ -220,7 +225,12 @@ function ProductCard({ p, featured }: { p: Product; featured?: boolean }) {
           </span>
         </span>
       </div>
-      <h3 className="mt-2 line-clamp-3 min-h-[3.3rem] text-[13px] font-semibold leading-snug text-foreground sm:min-h-[3.75rem] sm:text-[15px]">
+      {p.brand && (
+        <p className="mt-2 text-[10px] font-extrabold uppercase tracking-wider text-primary sm:text-[11px]">
+          {p.brand}
+        </p>
+      )}
+      <h3 className="mt-0.5 line-clamp-3 min-h-[3.3rem] text-[13px] font-semibold leading-snug text-foreground sm:min-h-[3.75rem] sm:text-[15px]">
         {p.name}
       </h3>
       {p.days > 0 && (
@@ -270,7 +280,7 @@ function KitsSection({
     // Destaque primeiro, depois kits, depois o resto por preço.
     return [...base].sort((a, b) => {
       const w = (p: Product) => (p.slug === RECOMMENDED_SLUG ? 0 : isKit(p) ? 1 : 2);
-      return w(a) - w(b) || a.price - b.price;
+      return w(a) - w(b) || (a.units ?? 99) - (b.units ?? 99);
     });
   }, [active]);
   const label = CATEGORIES.find((c) => c.id === active)?.label;
@@ -282,12 +292,12 @@ function KitsSection({
           label
         ) : (
           <>
-            Kits <span className="italic text-primary">mais vendidos</span>
+            Kits em <span className="italic text-primary">destaque</span>
           </>
         )}
       </h2>
       <p className="mt-2 px-2 text-center text-sm text-muted-foreground sm:text-base">
-        Quanto maior o kit, menor o preço por dia 💕
+        Kits de 3 e 6 potes — quanto maior, menor o preço por dia 💕
       </p>
 
       {/* Filtro rápido */}
@@ -339,17 +349,16 @@ function KitsSection({
 
 function HowToChoose() {
   const tiers = [
-    { pots: "1 pote", days: "30 dias", text: "Pra conhecer o produto", hot: false },
     {
       pots: "3 potes",
-      days: "90 dias",
-      text: "O tempo ideal pra ver resultado — e o melhor custo-benefício",
+      days: "Tratamento completo",
+      text: "O tempo ideal de uso contínuo — e o kit que a gente mais recomenda",
       hot: true,
     },
     {
       pots: "6 potes",
-      days: "180 dias",
-      text: "Pra quem já ama e quer economizar mais",
+      days: "Máxima economia",
+      text: "Pra quem já ama o produto e quer pagar menos por dia",
       hot: false,
     },
   ];
@@ -363,7 +372,7 @@ function HowToChoose() {
           Suplemento funciona com uso diário e contínuo. Por isso os kits maiores cobrem o
           tratamento todo e saem mais baratos por dia.
         </p>
-        <div className="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-4">
+        <div className="mx-auto mt-7 grid max-w-2xl gap-4 sm:grid-cols-2">
           {tiers.map((t) => (
             <div
               key={t.pots}
@@ -480,7 +489,11 @@ function Faq() {
     },
     {
       q: "Qual kit devo escolher?",
-      a: "Para a maioria das pessoas, o kit de 3 potes (90 dias) é o ideal: é o tempo de uso contínuo recomendado e sai mais barato por dia que o pote avulso.",
+      a: "O kit de 3 potes é o ideal para começar: cobre o tempo de uso contínuo recomendado. Se você já conhece o produto, o kit de 6 potes sai mais barato por dia.",
+    },
+    {
+      q: "Posso escolher o sabor do colágeno?",
+      a: "Os kits de colágeno vão com sabores sortidos (Laranja com Acerola, Abacaxi com Hortelã e Frutas Vermelhas). Se preferir um sabor só, é só chamar a gente no WhatsApp logo depois da compra.",
     },
     {
       q: "Em quanto tempo vejo resultado?",

@@ -5,8 +5,12 @@ export interface Product {
   price: number;
   compareAt: number;
   image: string;
-  /** Duração do tratamento em dias. */
+  /** Duração do tratamento em dias (0 = não mostrar). */
   days: number;
+  /** Quantidade de potes do kit (mostra o selo "3 potes" no card). */
+  units?: number;
+  /** Marca do produto (aparece no card). */
+  brand?: string;
   /** true = produto criado na aba "Adicionar produto" do painel. */
   custom?: boolean;
   description?: string;
@@ -39,18 +43,24 @@ export interface CustomProduct {
   updatedAt: string;
 }
 
+// Imagens oficiais das marcas (Always Fit e Nutrilibrium). Preços PROVISÓRIOS — ajuste na aba Preços do painel.
+const AF = "https://cdn.shopify.com/s/files/1/0642/4523/5963/files/";
+const NU = "https://acdn-us.mitiendanube.com/stores/001/145/841/products/";
+
 export const PRODUCTS: Product[] = [
-  // Kits — foco principal da loja
-  { slug: "happy-hair-2-potes", name: "Kit Happy Hair 1 Pote + 1 Pote Grátis (2 Potes)", price: 6999, compareAt: 19999, days: 60, image: "/kits/kit-2-potes.jpg" },
-  { slug: "happy-hair-2-potes-melatonina-colageno", name: "Kit Happy Hair 2 Potes + 1 Melatonina Grátis + 1 Colágeno Grátis", price: 8999, compareAt: 39699, days: 60, image: "/kits/kit-2-potes-melatonina-colageno.jpg" },
-  { slug: "happy-hair-3-potes-colageno-gratis", name: "Kit Happy Hair 3 Potes + 1 Colágeno Grátis", price: 9999, compareAt: 29999, days: 90, image: "https://cdn.shopify.com/s/files/1/0556/0139/7873/files/3_Happy_Hair_1_Colageno.jpg?v=1757894133" },
-  { slug: "happy-hair-7-potes", name: "Kit Happy Hair 3 Potes + 3 Grátis + 1 Melatonina + 1 Colágeno (8 Potes)", price: 19999, compareAt: 64995, days: 180, image: "/kits/kit-8-potes.jpg" },
-  { slug: "happy-hair-15-potes", name: "Kit Happy Hair 6 Potes + 6 Grátis + 2 Colágenos + 1 Happy Calm (15 Potes)", price: 29999, compareAt: 119991, days: 360, image: "/kits/kit-15-potes.jpg" },
-  // Avulsos — todos a R$ 39,90
-  { slug: "happy-hair-1-pote", name: "Happy Hair 1 Pote", price: 3990, compareAt: 16990, days: 30, image: "https://cdn.shopify.com/s/files/1/0556/0139/7873/files/1_Pote_Happy_Hair_76ad2494-4fe2-4f99-91ec-8b8680f538fd.jpg?v=1757895234" },
-  { slug: "melatonina-happy-sleep", name: "Melatonina Happy Sleep 1 Pote", price: 3990, compareAt: 9999, days: 30, image: "https://cdn.shopify.com/s/files/1/0556/0139/7873/files/1-melatonina-happy-sleep.webp?v=1743379968" },
-  { slug: "colageno-happy-collagen", name: "Colágeno com Ácido Hialurônico 1 Pote", price: 3990, compareAt: 11999, days: 30, image: "https://cdn.shopify.com/s/files/1/0556/0139/7873/files/1-colageno-happy_collagen.webp?v=1743380419" },
-  { slug: "creatina-happy-creatine", name: "Creatina Monohidratada 100% Pura 300g", price: 3990, compareAt: 16999, days: 30, image: "https://cdn.shopify.com/s/files/1/0556/0139/7873/files/1-creatina-300g-1-happy-hair-happy-creatine_206fcc43-c316-4838-875b-7c3b105ee92d.webp?v=1743379787" },
+  // Cabelo e Unhas
+  { slug: "fit-hair-3", name: "Kit 3 Fit Hair — Cabelo, Pele e Unhas", brand: "Always Fit", units: 3, price: 12990, compareAt: 14970, days: 90, image: AF + "alwaysfit-fithair-3frascos_1__11zon_7b5af571-b145-468c-b786-cb9c910bbae6.webp" },
+  { slug: "fit-hair-6", name: "Kit 6 Fit Hair — Cabelo, Pele e Unhas", brand: "Always Fit", units: 6, price: 23990, compareAt: 29940, days: 180, image: AF + "alwaysfit-fithair-3frascos_1__11zon_7b5af571-b145-468c-b786-cb9c910bbae6.webp" },
+  { slug: "biotina-3", name: "Kit 3 Biotina 60 Cápsulas", brand: "Nutrilibrium", units: 3, price: 11990, compareAt: 13470, days: 180, image: NU + "biotina-60-capsulas-c3a5bc3e56397bd24417685867497086-1024-1024.webp" },
+  { slug: "biotina-6", name: "Kit 6 Biotina 60 Cápsulas", brand: "Nutrilibrium", units: 6, price: 21990, compareAt: 26940, days: 360, image: NU + "biotina-60-capsulas-c3a5bc3e56397bd24417685867497086-1024-1024.webp" },
+  // Pele e Colágeno
+  { slug: "colageno-verisol-3", name: "Kit 3 Colágeno Verisol® + Ácido Hialurônico 200g (sabores sortidos)", brand: "Nutrilibrium", units: 3, price: 20990, compareAt: 23970, days: 0, image: NU + "colageno-com-acido-hialuronico-em-po-sabor-abacaxi-com-hortela-200g-404686aebc7e028c1117616495309902-1024-1024.webp" },
+  { slug: "colageno-verisol-6", name: "Kit 6 Colágeno Verisol® + Ácido Hialurônico 200g (sabores sortidos)", brand: "Nutrilibrium", units: 6, price: 39990, compareAt: 47940, days: 0, image: NU + "colageno-com-acido-hialuronico-em-po-sabor-abacaxi-com-hortela-200g-404686aebc7e028c1117616495309902-1024-1024.webp" },
+  // Energia e Foco
+  { slug: "pro3-magnesio-3", name: "Kit 3 Pro3 Magnésio — Treonato, Quelato e Dimalato", brand: "Always Fit", units: 3, price: 12990, compareAt: 14970, days: 90, image: AF + "alwaysfit-pro3magnesio-01.png" },
+  { slug: "pro3-magnesio-6", name: "Kit 6 Pro3 Magnésio — Treonato, Quelato e Dimalato", brand: "Always Fit", units: 6, price: 23990, compareAt: 29940, days: 180, image: AF + "alwaysfit-pro3magnesio-01.png" },
+  { slug: "complexo-b-3", name: "Kit 3 Vitaminas B6, B9, B12 + Complexo B", brand: "Always Fit", units: 3, price: 12990, compareAt: 14970, days: 0, image: AF + "alwaysfit-cpxb-03_11zon.webp" },
+  { slug: "complexo-b-6", name: "Kit 6 Vitaminas B6, B9, B12 + Complexo B", brand: "Always Fit", units: 6, price: 23990, compareAt: 29940, days: 0, image: AF + "alwaysfit-cpxb-03_11zon.webp" },
 ];
 
 // ---------- Categorias por objetivo (vitrine da distribuidora) ----------
@@ -66,7 +76,7 @@ export const CATEGORIES: { id: CategoryId; label: string; emoji: string; blurb: 
 const CATEGORY_WORDS: [CategoryId, RegExp][] = [
   ["pele", /col[aá]geno|verisol|pele|hialur/i],
   ["sono", /melatonina|sono|sleep|dreams|calm/i],
-  ["energia", /creatina|magn[eé]sio|cognitive|energia|foco|termo/i],
+  ["energia", /creatina|magn[eé]sio|cognitive|energia|foco|termo|vitaminas? b|complexo b/i],
   ["cabelo", /hair|cabelo|biotina|unha/i],
 ];
 

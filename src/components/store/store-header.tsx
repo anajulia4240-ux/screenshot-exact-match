@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 const NAV_LINKS: { label: string; to: "/" | "/rastreio"; hash?: string; desktop?: boolean }[] = [
   { label: "Início", to: "/" },
   { label: "Comprar por objetivo", to: "/", hash: "objetivos", desktop: true },
-  { label: "Kits mais vendidos", to: "/", hash: "kits", desktop: true },
+  { label: "Kits em destaque", to: "/", hash: "kits", desktop: true },
   { label: "Como escolher", to: "/", hash: "como-escolher", desktop: true },
   { label: "Dúvidas", to: "/", hash: "faq", desktop: true },
   { label: "Rastrear pedido", to: "/rastreio" },
