@@ -5,18 +5,30 @@ import { toast } from "sonner";
 import { PackageSearch, Facebook, Instagram, Menu, ShoppingBag, Youtube } from "lucide-react";
 import { setCartOpen, useCart } from "@/lib/cart";
 import { CartDrawer } from "@/components/store/cart-drawer";
+import { BRAND } from "@/lib/brand";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 /** Menu da loja: links na linha do logo (computador) e gaveta ☰ (celular). */
 const NAV_LINKS: { label: string; to: "/" | "/rastreio"; hash?: string; desktop?: boolean }[] = [
   { label: "Início", to: "/" },
-  { label: "Kits promocionais", to: "/", hash: "kits", desktop: true },
-  { label: "Tratamentos", to: "/", hash: "tratamentos", desktop: true },
-  { label: "Resultados reais", to: "/", hash: "resultados", desktop: true },
+  { label: "Comprar por objetivo", to: "/", hash: "objetivos", desktop: true },
+  { label: "Kits mais vendidos", to: "/", hash: "kits", desktop: true },
+  { label: "Como escolher", to: "/", hash: "como-escolher", desktop: true },
   { label: "Dúvidas", to: "/", hash: "faq", desktop: true },
   { label: "Rastrear pedido", to: "/rastreio" },
 ];
+
+/** Logo em texto: "Vitta" em itálico serifado + "Bella". */
+export function BrandWordmark({ className = "" }: { className?: string }) {
+  const [first, ...rest] = BRAND.name.split(" ");
+  return (
+    <span className={`font-display select-none leading-none tracking-tight ${className}`}>
+      <span className="italic text-primary">{first}</span>
+      {rest.length > 0 && <span className="text-[var(--vb-plum)]"> {rest.join(" ")}</span>}
+    </span>
+  );
+}
 
 export function StoreHeader() {
   const cart = useCart();
@@ -35,10 +47,10 @@ export function StoreHeader() {
   };
   return (
     <>
-      <div className="bg-primary py-2 text-center text-xs font-medium text-primary-foreground">
-        Frete grátis para todo o Brasil • Pagamento via PIX
+      <div className="bg-[var(--vb-plum)] px-3 py-2 text-center text-[11px] font-semibold tracking-wide text-white sm:text-xs">
+        🚚 Frete grátis para todo o Brasil <span className="opacity-60">•</span> PIX com aprovação na hora
       </div>
-      <header className="sticky top-0 z-20 border-b bg-card/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-border/70 bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-1">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -49,7 +61,7 @@ export function StoreHeader() {
               </SheetTrigger>
               <SheetContent side="left" className="store-theme w-72 p-0">
                 <SheetHeader className="border-b px-5 py-4">
-                  <SheetTitle className="text-left text-2xl font-bold tracking-tight text-primary">byhappy</SheetTitle>
+                  <SheetTitle className="text-left"><BrandWordmark className="text-2xl" /></SheetTitle>
                 </SheetHeader>
                 <nav aria-label="Menu" className="flex flex-col p-2">
                   {NAV_LINKS.map((l) => (
@@ -60,7 +72,7 @@ export function StoreHeader() {
                 </nav>
               </SheetContent>
             </Sheet>
-            <Link to="/" onClick={onLogo} className="select-none text-xl font-bold tracking-tight text-primary sm:text-2xl">byhappy</Link>
+            <Link to="/" onClick={onLogo} aria-label={BRAND.name}><BrandWordmark className="text-[26px] sm:text-3xl" /></Link>
           </div>
           <nav aria-label="Menu da loja" className="hidden items-center gap-6 text-sm font-semibold text-foreground/80 lg:flex">
             {NAV_LINKS.filter((l) => l.desktop).map((l) => (
@@ -70,12 +82,12 @@ export function StoreHeader() {
             ))}
           </nav>
           <div className="flex items-center gap-1.5 sm:gap-2">
-          <Link to="/rastreio" className="inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium hover:bg-accent sm:gap-2 sm:px-4 sm:text-sm">
+          <Link to="/rastreio" className="inline-flex items-center gap-1.5 rounded-full bg-[var(--vb-blush)] px-3 py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-[var(--vb-plum)] transition hover:brightness-95 sm:gap-2 sm:px-4 sm:text-xs">
             <PackageSearch className="h-4 w-4" /> <span className="hidden sm:inline">Rastrear pedido</span><span className="sm:hidden">Rastrear</span>
           </Link>
-          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium hover:bg-accent sm:gap-2 sm:px-4 sm:text-sm" aria-label="Abrir carrinho">
-            <ShoppingBag className="h-4 w-4" /> <span className="hidden sm:inline">Carrinho</span>
-            {count > 0 && <span className="rounded-full bg-primary px-2 text-xs text-primary-foreground">{count}</span>}
+          <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex items-center gap-1.5 rounded-full bg-primary p-2.5 text-primary-foreground transition hover:brightness-110 sm:gap-2 sm:px-4 sm:text-sm" aria-label="Abrir carrinho">
+            <ShoppingBag className="h-5 w-5 sm:h-4 sm:w-4" /> <span className="hidden font-bold sm:inline">Carrinho</span>
+            {count > 0 && <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-background bg-[var(--vb-gold)] text-[10px] font-black text-[var(--vb-gold-foreground)]">{count}</span>}
           </button>
           </div>
         </div>
@@ -85,76 +97,85 @@ export function StoreHeader() {
   );
 }
 
-const FOOTER_COLUMNS: { title: string; items: string[] }[] = [
-  { title: "Link úteis", items: ["Programa de Embaixadores", "Perguntas Frequentes", "Resultados Reais", "Desafio 90 Dias"] },
-  { title: "Navegação", items: ["Minha conta", "Tratamentos", "Rastreamento"] },
-  { title: "Política", items: ["Políticas de Privacidade", "Política de Reembolso", "Troca e devoluções", "Frete e entrega", "Termos de Serviço", "Aviso Legal"] },
+const FOOTER_COLUMNS: { title: string; items: { label: string; hash?: string; to?: "/rastreio" }[] }[] = [
+  { title: "Comprar", items: [{ label: "Cabelo e Unhas", hash: "objetivos" }, { label: "Pele e Colágeno", hash: "objetivos" }, { label: "Sono e Calma", hash: "objetivos" }, { label: "Energia e Foco", hash: "objetivos" }] },
+  { title: "Ajuda", items: [{ label: "Perguntas frequentes", hash: "faq" }, { label: "Rastrear pedido", to: "/rastreio" }, { label: "Como escolher seu kit", hash: "como-escolher" }] },
+  { title: "Políticas", items: [{ label: "Privacidade" }, { label: "Trocas e devoluções" }, { label: "Frete e entrega" }, { label: "Termos de uso" }] },
 ];
 
 export function StoreFooter() {
   const [email, setEmail] = useState("");
   return (
-    <footer className="mt-16 border-t bg-card text-sm text-muted-foreground">
-      <div className="mx-auto max-w-6xl px-4 py-6">
-        <form
-          className="mx-auto flex max-w-xl items-center gap-2 rounded-full border bg-background p-1.5 pl-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (email.trim()) toast.success("E-mail cadastrado! Você vai receber nossas ofertas.");
-            setEmail("");
-          }}
-        >
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Insira o e-mail aqui"
-            aria-label="Insira o e-mail aqui"
-            className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-          />
-          <Button type="submit" className="rounded-full px-8 lowercase">enviar</Button>
-        </form>
-      </div>
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 pb-10 md:grid-cols-5">
-        <div>
-          <h3 className="mb-3 font-bold text-foreground">Contato</h3>
-          <p>E-mail: contato@byhappy.com.br</p>
-          <p>Horário de atendimento: Segunda a sexta das 08:00 às 18:00</p>
-          <p className="mt-2">Revendedora autorizada Happy Hair.</p>
+    <footer className="mt-12 border-t border-border/70 bg-[var(--vb-blush)]/60 text-sm text-muted-foreground">
+      <div className="mx-auto max-w-6xl px-4 pt-10">
+        <div className="rounded-[26px] bg-card p-5 text-center shadow-sm sm:p-7">
+          <p className="font-display text-xl font-bold text-foreground sm:text-2xl">Receba ofertas exclusivas 💌</p>
+          <p className="mt-1 text-xs sm:text-sm">Cupons e lançamentos direto no seu e-mail.</p>
+          <form
+            className="mx-auto mt-4 flex max-w-md items-center gap-2 rounded-full border bg-background p-1.5 pl-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (email.trim()) toast.success("E-mail cadastrado! Você vai receber nossas ofertas.");
+              setEmail("");
+            }}
+          >
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Seu melhor e-mail"
+              aria-label="Seu melhor e-mail"
+              className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            />
+            <Button type="submit" className="rounded-full px-6 font-bold">Quero</Button>
+          </form>
         </div>
-        {FOOTER_COLUMNS.map((col) => (
-          <div key={col.title}>
-            <h3 className="mb-3 font-bold text-foreground">{col.title}</h3>
-            <ul className="space-y-2">
-              {col.items.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-          </div>
-        ))}
-        <div>
-          <h3 className="mb-3 font-bold text-foreground">Redes Sociais</h3>
-          <div className="flex gap-2">
-            {[Facebook, Instagram, Youtube].map((Icon, i) => (
-              <span key={i} className="flex h-10 w-10 items-center justify-center rounded-full border border-primary bg-primary/10 text-primary">
-                <Icon className="h-5 w-5" aria-hidden="true" />
+      </div>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 px-4 py-10 md:grid-cols-5">
+        <div className="col-span-2">
+          <BrandWordmark className="text-3xl" />
+          <p className="mt-3 max-w-xs leading-relaxed">{BRAND.description}</p>
+          <p className="mt-3">E-mail: {BRAND.email}</p>
+          <p>Atendimento: segunda a sexta, das 8h às 18h</p>
+          <div className="mt-4 flex gap-2">
+            {[Instagram, Facebook, Youtube].map((Icon, i) => (
+              <span key={i} className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
             ))}
           </div>
         </div>
+        {FOOTER_COLUMNS.map((col) => (
+          <div key={col.title}>
+            <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wider text-primary">{col.title}</h3>
+            <ul className="space-y-2">
+              {col.items.map((item) => (
+                <li key={item.label}>
+                  {item.to || item.hash ? (
+                    <Link to={item.to ?? "/"} hash={item.hash} className="transition hover:text-primary">{item.label}</Link>
+                  ) : (
+                    <span>{item.label}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </div>
-      <div className="border-t">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-5">
-          {["Compra 100% segura", "Site protegido SSL", "PIX confirmado na hora"].map((seal) => (
-            <span key={seal} className="rounded border px-3 py-2 text-[11px] font-medium text-foreground">{seal}</span>
+      <div className="border-t border-border/70">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2 px-4 pt-5">
+          {["PIX", "VISA", "MASTERCARD", "ELO"].map((brand) => (
+            <span key={brand} className="rounded bg-card px-2.5 py-1 text-[10px] font-bold tracking-wide text-foreground">{brand}</span>
           ))}
-          <p className="ml-auto text-xs">© 2026, byhappy — Revendedora autorizada Happy Hair</p>
-        </div>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 pb-6">
-          {["PIX", "VISA", "MASTERCARD", "ELO", "AMEX", "HIPERCARD", "BOLETO"].map((brand) => (
-            <span key={brand} className="rounded bg-muted px-2.5 py-1 text-[10px] font-bold tracking-wide text-foreground">{brand}</span>
+          {["🔒 Compra 100% segura", "🛡️ Site protegido SSL"].map((seal) => (
+            <span key={seal} className="rounded bg-card px-2.5 py-1 text-[10px] font-bold text-foreground">{seal}</span>
           ))}
         </div>
-        <p className="px-4 pb-4 text-center text-xs">Produtos originais. Happy Hair é marca de seu respectivo titular.</p>
+        <p className="px-4 pb-6 pt-4 text-center text-xs">
+          © {new Date().getFullYear()} {BRAND.name} — Distribuidora de suplementos. {BRAND.brands.join(", ")}{" "}
+          {BRAND.brands.length > 1 ? "são marcas de seus" : "é marca de seu"} respectivo{BRAND.brands.length > 1 ? "s" : ""} titular{BRAND.brands.length > 1 ? "es" : ""}.
+        </p>
       </div>
     </footer>
   );

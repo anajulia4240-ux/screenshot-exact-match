@@ -4,7 +4,7 @@ import { track } from "@/lib/track";
 export const SUPPORT_WHATSAPP = "5551997416724";
 
 export function WhatsAppButton() {
-  const href = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent("Olá! Preciso de ajuda com meu pedido na byhappy.")}`;
+  const href = `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent("Olá! Preciso de ajuda com meu pedido na Vitta Bella.")}`;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Falar com o suporte no WhatsApp" onClick={() => void track("whatsapp_click", { label: "Botão flutuante" })}
       className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-success text-success-foreground shadow-lg transition-transform hover:scale-110">

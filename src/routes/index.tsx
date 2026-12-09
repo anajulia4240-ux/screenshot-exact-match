@@ -1,219 +1,509 @@
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ChevronDown, ShoppingCart } from "lucide-react";
-import { AVULSOS, KITS, type Product } from "@/lib/catalog";
+import {
+  BadgeCheck,
+  ChevronDown,
+  Leaf,
+  Lock,
+  ShieldCheck,
+  ShoppingCart,
+  Sparkles,
+  Truck,
+  Zap,
+} from "lucide-react";
+import {
+  CATEGORIES,
+  PRODUCTS,
+  categoryOf,
+  isKit,
+  type CategoryId,
+  type Product,
+} from "@/lib/catalog";
 import { addToCart } from "@/lib/cart";
 import { brl } from "@/lib/store";
 import { SHIPPING } from "@/lib/shipping";
+import { BRAND } from "@/lib/brand";
 import { StoreFooter, StoreHeader } from "@/components/store/store-header";
-import { SocialProof } from "@/components/store/social-proof";
-import { VideoSection } from "@/components/store/video-section";
-import { ReviewsSection } from "@/components/store/reviews-section";
-import { PromoBar } from "@/components/store/promo-bar";
 import { WhatsAppButton } from "@/components/store/whatsapp-button";
 import { IdentifyModal } from "@/components/store/identify-modal";
 import { JourneyTracker } from "@/components/store/journey-tracker";
-import bannerAsset from "@/assets/banner-byhappy.png.asset.json";
+
+const TITLE = `${BRAND.name} | Suplementos de Beleza e Bem-estar com Frete Grátis`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "byhappy | Kits Happy Hair com Brindes e Frete Grátis" },
-      { name: "description", content: "Kits Happy Hair originais com brindes e até 80% de desconto. Revendedora autorizada, pagamento via PIX." },
-      { property: "og:title", content: "byhappy | Kits Happy Hair com Brindes e Frete Grátis" },
-      { property: "og:description", content: "Kits Happy Hair originais com desconto e brindes grátis." },
+      { title: TITLE },
+      { name: "description", content: BRAND.description },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: BRAND.description },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { property: "og:image", content: bannerAsset.url.startsWith("https://") ? bannerAsset.url : "https://planetamundo.shop" + bannerAsset.url },
-      { name: "twitter:image", content: bannerAsset.url.startsWith("https://") ? bannerAsset.url : "https://planetamundo.shop" + bannerAsset.url },
     ],
   }),
   component: StorePage,
 });
 
-/** Kit que a loja quer destacar (troque o slug para destacar outro). */
+/** Kit em destaque na vitrine (troque o slug para destacar outro). */
 const RECOMMENDED_SLUG = "happy-hair-3-potes-colageno-gratis";
 
-const offOf = (p: Product) => (p.compareAt > p.price ? Math.round((1 - p.price / p.compareAt) * 100) : 0);
+const offOf = (p: Product) =>
+  p.compareAt > p.price ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
 const perDay = (p: Product) => (p.days > 0 ? Math.round(p.price / p.days) : 0);
-const savingOf = (p: Product) => Math.max(0, p.compareAt - p.price);
-
-/** Kit com menor preço por dia (calculado com os preços atuais do painel). */
-function bestValueSlug(): string | null {
-  const sorted = [...KITS].filter((k) => k.days > 0).sort((a, b) => perDay(a) - perDay(b));
-  return sorted[0]?.slug ?? null;
-}
 
 function buy(p: Product) {
   addToCart(p.slug);
   toast.success("Adicionado ao carrinho.");
 }
 
-function ProductCard({ p, badge }: { p: Product; badge?: "recommended" | "best" }) {
+/* ---------------------------------- Hero ---------------------------------- */
+
+function Hero() {
+  return (
+    <section className="px-3 pt-3 sm:px-4 sm:pt-5">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-gradient-to-br from-[var(--vb-blush)] via-background to-[oklch(0.93_0.05_75)] px-5 pb-8 pt-9 shadow-sm sm:rounded-[32px] sm:px-10 sm:py-14">
+        {/* bolhas decorativas */}
+        <div
+          aria-hidden
+          className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/10 blur-2xl"
+        />
+        <div
+          aria-hidden
+          className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-[var(--vb-gold)]/25 blur-2xl"
+        />
+        <div className="relative max-w-xl">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-primary shadow-sm">
+            <Sparkles className="h-3.5 w-3.5" /> Distribuidora de beleza e bem-estar
+          </span>
+          <h1 className="font-display mt-4 text-[34px] font-bold leading-[1.08] text-[var(--vb-plum)] sm:text-5xl">
+            {BRAND.tagline.split(" ").slice(0, -2).join(" ")}{" "}
+            <span className="italic text-primary">
+              {BRAND.tagline.split(" ").slice(-2).join(" ")}
+            </span>
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground sm:text-lg">
+            Suplementos originais para cabelo, pele, sono e energia — em kits que saem mais em
+            conta.
+          </p>
+          <div className="mt-6 flex gap-2">
+            <a
+              href="#kits"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-5 text-[13px] sm:px-6 sm:text-sm font-extrabold uppercase tracking-wide text-primary-foreground shadow-lg shadow-primary/25 transition hover:brightness-110 active:scale-[0.98]"
+            >
+              <ShoppingCart className="h-4 w-4" /> Ver kits
+            </a>
+            <a
+              href="#objetivos"
+              className="inline-flex h-12 items-center rounded-full border-2 border-primary/30 bg-card/70 px-4 text-[13px] font-bold sm:px-5 sm:text-sm text-primary transition hover:bg-card"
+            >
+              Por objetivo
+            </a>
+          </div>
+        </div>
+      </div>
+      <TrustChips />
+    </section>
+  );
+}
+
+function TrustChips() {
+  const chips = [
+    { Icon: BadgeCheck, text: "Produtos originais" },
+    { Icon: Truck, text: "Frete grátis" },
+    { Icon: Zap, text: "PIX aprovado na hora" },
+    { Icon: ShieldCheck, text: "Garantia de 7 dias" },
+  ];
+  return (
+    <div className="mx-auto mt-4 flex max-w-6xl gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
+      {chips.map(({ Icon, text }) => (
+        <span
+          key={text}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-card px-3 py-2 text-[11px] font-bold text-[var(--vb-plum)] shadow-sm sm:text-xs"
+        >
+          <Icon className="h-4 w-4 text-primary" /> {text}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------ Por objetivo ------------------------------ */
+
+function Objectives({
+  active,
+  onPick,
+}: {
+  active: CategoryId | null;
+  onPick: (c: CategoryId | null) => void;
+}) {
+  return (
+    <section id="objetivos" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-10 sm:pt-14">
+      <h2 className="font-display text-center text-[28px] font-bold leading-tight text-[var(--vb-plum)] sm:text-4xl">
+        Qual é o seu <span className="italic text-primary">objetivo?</span>
+      </h2>
+      <p className="mt-2 text-center text-sm text-muted-foreground sm:text-base">
+        Toque e veja os kits certos pra você
+      </p>
+      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+        {CATEGORIES.map((c) => {
+          const on = active === c.id;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => {
+                onPick(on ? null : c.id);
+                document.getElementById("kits")?.scrollIntoView({ behavior: "smooth" });
+              }}
+              aria-pressed={on}
+              className={`group flex flex-col items-center rounded-[22px] border-2 bg-card px-2 py-4 text-center shadow-sm transition active:scale-[0.98] sm:py-6 ${
+                on
+                  ? "border-primary ring-4 ring-primary/10"
+                  : "border-transparent hover:border-primary/40"
+              }`}
+            >
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--vb-blush)] text-[28px] transition group-hover:scale-105 sm:h-16 sm:w-16 sm:text-3xl">
+                {c.emoji}
+              </span>
+              <span className="mt-2.5 text-[13px] font-extrabold leading-tight text-[var(--vb-plum)] sm:text-base">
+                {c.label}
+              </span>
+              <span className="mt-1 text-[11px] leading-snug text-muted-foreground sm:text-xs">
+                {c.blurb}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------- Kits ---------------------------------- */
+
+function ProductCard({ p, featured }: { p: Product; featured?: boolean }) {
   const off = offOf(p);
-  const saving = savingOf(p);
   return (
     <article
-      className={`flex flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-lg ${
-        badge === "recommended" ? "border-2 border-primary shadow-md shadow-primary/10" : ""
+      className={`relative flex min-w-0 flex-col rounded-[26px] border-2 bg-card px-2.5 pb-3 pt-3 text-center shadow-sm transition hover:shadow-md sm:px-4 sm:pb-4 ${
+        featured
+          ? "border-primary ring-4 ring-primary/10"
+          : "border-[var(--vb-blush)] hover:border-primary/40"
       }`}
     >
-      <div className="relative aspect-square bg-muted">
-        <img src={p.image} alt={p.name} loading="lazy" width={400} height={400} className="h-full w-full object-cover" />
+      {featured && (
+        <div className="absolute inset-x-3 -top-3 z-10 truncate rounded-full bg-primary px-2 py-1 text-[10px] font-black uppercase tracking-wide text-primary-foreground shadow-md sm:text-xs">
+          ⭐ Mais vendido
+        </div>
+      )}
+      <div className="relative mx-auto mt-2 aspect-square w-full max-w-[220px]">
+        <img
+          src={p.image}
+          alt={p.name}
+          loading="lazy"
+          width={300}
+          height={300}
+          className="h-full w-full rounded-2xl object-contain"
+        />
         {off > 0 && (
-          <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-extrabold text-white shadow-sm sm:px-2.5 sm:py-1 sm:text-xs">
+          <span className="absolute left-0 top-0 rounded-full bg-[var(--vb-gold)] px-2 py-1 text-[10px] font-black leading-none text-[var(--vb-gold-foreground)] shadow-md sm:text-xs">
             -{off}%
           </span>
         )}
-        {badge && (
-          <span
-            className={`absolute inset-x-0 bottom-0 truncate py-1 text-center text-[10px] font-extrabold uppercase tracking-wide sm:py-1.5 sm:text-xs ${
-              badge === "recommended" ? "bg-primary text-primary-foreground" : "bg-amber-400 text-amber-950"
-            }`}
-          >
-            {badge === "recommended" ? "⭐ Recomendado" : "💎 Custo-benefício"}
+        <span className="absolute right-0 top-0 flex h-10 w-10 rotate-[-12deg] flex-col items-center justify-center rounded-full border-2 border-dashed border-primary/60 bg-card text-primary shadow-md sm:h-12 sm:w-12">
+          <span className="text-[7px] font-extrabold uppercase leading-none sm:text-[8px]">
+            Frete
           </span>
-        )}
+          <span className="mt-0.5 text-[9px] font-black uppercase leading-none sm:text-[10px]">
+            Grátis
+          </span>
+        </span>
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-3">
-        <h3 className="line-clamp-3 min-h-[3.4rem] text-[13px] font-semibold leading-snug sm:min-h-[3.75rem] sm:text-sm">{p.name}</h3>
-        <p className="truncate text-[11px] font-medium text-muted-foreground sm:text-xs">{p.days} dias de tratamento</p>
-        <div className="mt-auto space-y-1">
-          {off > 0 && <p className="text-[11px] text-muted-foreground line-through sm:text-xs">de {brl(p.compareAt)}</p>}
-          <p className="flex flex-wrap items-baseline gap-x-1">
-            <span className="text-lg font-extrabold leading-none text-primary sm:text-2xl">{brl(p.price)}</span>
-            <span className="text-[10px] font-semibold text-success sm:text-[11px]">no PIX</span>
+      <h3 className="mt-2 line-clamp-3 min-h-[3.3rem] text-[13px] font-semibold leading-snug text-foreground sm:min-h-[3.75rem] sm:text-[15px]">
+        {p.name}
+      </h3>
+      {p.days > 0 && (
+        <p className="mt-0.5 text-[10px] text-muted-foreground sm:text-xs">
+          📦 {p.days} dias de uso
+        </p>
+      )}
+      <div className="mt-auto pt-2">
+        {off > 0 && (
+          <p className="text-[11px] text-muted-foreground line-through sm:text-xs">
+            de {brl(p.compareAt)}
           </p>
-          {perDay(p) > 0 && (
-            <p className="inline-flex rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900 sm:text-[11px]">
-              só {brl(perDay(p))}/dia
-            </p>
-          )}
-          {saving > 0 && (
-            <p className="text-[10px] font-bold leading-tight text-success sm:text-[11px]">Economize {brl(saving)}</p>
-          )}
-        </div>
+        )}
+        <p className="text-xl font-black leading-none text-[var(--vb-plum)] sm:text-2xl">
+          {brl(p.price)}
+        </p>
+        <p className="mt-1 text-[10px] font-bold text-success sm:text-[11px]">
+          no PIX
+          {perDay(p) > 0 && <span className="text-muted-foreground"> • {brl(perDay(p))}/dia</span>}
+        </p>
         <button
           type="button"
           onClick={() => buy(p)}
-          className="mt-1 flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-success text-[13px] font-extrabold uppercase tracking-wide text-success-foreground shadow-sm transition hover:brightness-110 active:scale-[0.98] sm:text-sm"
+          className={`mt-2.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-full text-[12px] font-extrabold uppercase tracking-wide shadow-sm transition active:scale-[0.98] sm:h-11 sm:text-sm ${
+            featured
+              ? "bg-primary text-primary-foreground hover:brightness-110"
+              : "bg-[var(--vb-plum)] text-white hover:brightness-125"
+          }`}
         >
-          <ShoppingCart className="h-4 w-4" /> Comprar
+          Comprar <ShoppingCart className="h-4 w-4" />
         </button>
       </div>
     </article>
   );
 }
 
-function KitChooser({ recommended }: { recommended: string }) {
-  const kits = [...KITS].sort((a, b) => a.days - b.days);
+function KitsSection({
+  active,
+  onPick,
+}: {
+  active: CategoryId | null;
+  onPick: (c: CategoryId | null) => void;
+}) {
+  const list = useMemo(() => {
+    const kits = PRODUCTS.filter(isKit);
+    const base = active ? PRODUCTS.filter((p) => categoryOf(p) === active) : kits;
+    // Destaque primeiro, depois kits, depois o resto por preço.
+    return [...base].sort((a, b) => {
+      const w = (p: Product) => (p.slug === RECOMMENDED_SLUG ? 0 : isKit(p) ? 1 : 2);
+      return w(a) - w(b) || a.price - b.price;
+    });
+  }, [active]);
+  const label = CATEGORIES.find((c) => c.id === active)?.label;
+
   return (
-    <section id="tratamentos" className="mx-auto max-w-6xl scroll-mt-28 px-4 py-10 sm:py-12">
-      <div className="mx-auto max-w-2xl text-center">
-        <h2 className="text-2xl font-extrabold md:text-3xl">Qual kit é ideal pra você?</h2>
-        <p className="mt-2 text-sm text-muted-foreground md:text-base">
-          O Happy Hair é tomado <b className="text-foreground">1 cápsula por dia</b>, e cada pote dura 30 dias. Como o
-          cuidado é contínuo, os kits maiores cobrem mais tempo de tratamento e saem <b className="text-foreground">mais
-          baratos por dia</b>.
-        </p>
-      </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-4 lg:grid-cols-4">
-        {kits.map((k) => {
-          const rec = k.slug === recommended;
+    <section id="kits" className="mx-auto max-w-6xl scroll-mt-28 px-2 pt-10 sm:px-4 sm:pt-14">
+      <h2 className="font-display px-2 text-center text-[28px] font-bold leading-tight text-[var(--vb-plum)] sm:text-4xl">
+        {label ? (
+          label
+        ) : (
+          <>
+            Kits <span className="italic text-primary">mais vendidos</span>
+          </>
+        )}
+      </h2>
+      <p className="mt-2 px-2 text-center text-sm text-muted-foreground sm:text-base">
+        Quanto maior o kit, menor o preço por dia 💕
+      </p>
+
+      {/* Filtro rápido */}
+      <div className="mt-5 flex gap-2 overflow-x-auto px-2 pb-1 [scrollbar-width:none] sm:justify-center [&::-webkit-scrollbar]:hidden">
+        {[{ id: null as CategoryId | null, label: "Todos" }, ...CATEGORIES].map((c) => {
+          const on = active === c.id;
           return (
-            <div
-              key={k.slug}
-              className={`flex flex-col overflow-hidden rounded-2xl border bg-card ${rec ? "border-2 border-primary shadow-lg shadow-primary/10" : ""}`}
+            <button
+              key={c.label}
+              type="button"
+              onClick={() => onPick(c.id)}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                on
+                  ? "bg-primary text-primary-foreground shadow"
+                  : "bg-card text-[var(--vb-plum)] shadow-sm hover:bg-[var(--vb-blush)]"
+              }`}
             >
-              <div className="relative aspect-square bg-white">
-                <img src={k.image} alt={k.name} loading="lazy" width={300} height={300} className="h-full w-full object-cover" />
-                {rec && (
-                  <span className="absolute inset-x-0 bottom-0 truncate bg-primary py-1 text-center text-[10px] font-extrabold uppercase tracking-wide text-primary-foreground sm:py-1.5 sm:text-xs">
-                    ⭐ Recomendado
-                  </span>
-                )}
-              </div>
-              <div className="flex flex-1 flex-col p-2.5 sm:p-4">
-                <p className="leading-none">
-                  <span className="text-2xl font-extrabold text-primary sm:text-3xl">{k.days}</span>{" "}
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:text-xs">dias</span>
-                </p>
-                <p className="mt-1.5 line-clamp-2 min-h-[2rem] text-[11px] font-semibold leading-snug sm:min-h-[2.5rem] sm:text-sm">{k.name}</p>
-                <dl className="mt-2 space-y-0.5 text-[11px] sm:mt-3 sm:space-y-1 sm:text-sm">
-                  <div className="flex justify-between gap-1">
-                    <dt className="text-muted-foreground">Por dia</dt>
-                    <dd className="font-bold text-amber-700">{brl(perDay(k))}</dd>
-                  </div>
-                  <div className="flex justify-between gap-1">
-                    <dt className="text-muted-foreground">Economia</dt>
-                    <dd className="font-bold text-success">{brl(savingOf(k))}</dd>
-                  </div>
-                  <div className="flex justify-between gap-1 border-t pt-1">
-                    <dt className="font-semibold">Total</dt>
-                    <dd className="font-extrabold text-primary">{brl(k.price)}</dd>
-                  </div>
-                </dl>
-                <div className="mt-auto pt-3">
-                <button
-                  type="button"
-                  onClick={() => buy(k)}
-                  className={`h-9 w-full rounded-xl text-[11px] font-extrabold uppercase tracking-wide transition active:scale-[0.98] sm:h-10 sm:text-sm ${
-                    rec ? "bg-success text-success-foreground hover:brightness-110" : "border-2 border-success text-success hover:bg-success/10"
-                  }`}
-                >
-                  Escolher
-                </button>
-                </div>
-              </div>
-            </div>
+              {c.label}
+            </button>
           );
         })}
       </div>
-      <p className="mt-4 text-center text-[11px] text-muted-foreground">*Os resultados podem variar de pessoa para pessoa.</p>
+
+      {list.length > 0 ? (
+        <div className="mt-7 grid grid-cols-2 gap-x-2.5 gap-y-6 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4">
+          {list.map((p) => (
+            <ProductCard key={p.slug} p={p} featured={p.slug === RECOMMENDED_SLUG} />
+          ))}
+        </div>
+      ) : (
+        <div className="mx-2 mt-7 rounded-[26px] border-2 border-dashed border-primary/30 bg-card px-4 py-10 text-center">
+          <p className="text-3xl">🌸</p>
+          <p className="mt-2 font-bold text-[var(--vb-plum)]">Novidades chegando em {label}</p>
+          <p className="mt-1 text-sm text-muted-foreground">Enquanto isso, veja os outros kits.</p>
+          <button
+            type="button"
+            onClick={() => onPick(null)}
+            className="mt-4 rounded-full bg-primary px-5 py-2.5 text-xs font-extrabold uppercase text-primary-foreground"
+          >
+            Ver todos
+          </button>
+        </div>
+      )}
     </section>
   );
 }
+
+/* ----------------------------- Como escolher ------------------------------ */
+
+function HowToChoose() {
+  const tiers = [
+    { pots: "1 pote", days: "30 dias", text: "Pra conhecer o produto", hot: false },
+    {
+      pots: "3 potes",
+      days: "90 dias",
+      text: "O tempo ideal pra ver resultado — e o melhor custo-benefício",
+      hot: true,
+    },
+    {
+      pots: "6 potes",
+      days: "180 dias",
+      text: "Pra quem já ama e quer economizar mais",
+      hot: false,
+    },
+  ];
+  return (
+    <section id="como-escolher" className="mx-auto max-w-6xl scroll-mt-28 px-4 pt-12 sm:pt-16">
+      <div className="rounded-[28px] bg-[var(--vb-plum)] px-4 py-9 text-white sm:px-10 sm:py-12">
+        <h2 className="font-display text-center text-[26px] font-bold leading-tight sm:text-4xl">
+          Como escolher <span className="italic text-[var(--vb-gold)]">seu kit</span>
+        </h2>
+        <p className="mx-auto mt-2 max-w-lg text-center text-sm text-white/75 sm:text-base">
+          Suplemento funciona com uso diário e contínuo. Por isso os kits maiores cobrem o
+          tratamento todo e saem mais baratos por dia.
+        </p>
+        <div className="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-4">
+          {tiers.map((t) => (
+            <div
+              key={t.pots}
+              className={`relative rounded-[22px] p-5 text-center ${t.hot ? "bg-card text-foreground shadow-xl sm:-translate-y-2" : "bg-white/10"}`}
+            >
+              {t.hot && (
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--vb-gold)] px-3 py-1 text-[10px] font-black uppercase tracking-wide text-[var(--vb-gold-foreground)] shadow">
+                  ⭐ Recomendado
+                </span>
+              )}
+              <p className={`font-display text-3xl font-bold ${t.hot ? "text-primary" : ""}`}>
+                {t.pots}
+              </p>
+              <p
+                className={`text-xs font-extrabold uppercase tracking-wider ${t.hot ? "text-muted-foreground" : "text-white/60"}`}
+              >
+                {t.days}
+              </p>
+              <p
+                className={`mt-2 text-sm leading-snug ${t.hot ? "text-foreground" : "text-white/85"}`}
+              >
+                {t.text}
+              </p>
+            </div>
+          ))}
+        </div>
+        <p className="mt-5 text-center text-[11px] text-white/55">
+          *Os resultados podem variar de pessoa para pessoa.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------ Por que nós ------------------------------- */
+
+function WhyUs() {
+  const items = [
+    {
+      Icon: BadgeCheck,
+      title: "Marcas originais",
+      text: "Só trabalhamos com produtos originais, lacrados e dentro da validade.",
+    },
+    {
+      Icon: Truck,
+      title: "Frete grátis",
+      text: "Enviamos para todo o Brasil, com código de rastreio pra você acompanhar.",
+    },
+    {
+      Icon: Lock,
+      title: "Pagamento seguro",
+      text: "PIX com aprovação na hora, direto pelo app do seu banco.",
+    },
+    {
+      Icon: Leaf,
+      title: "Atendimento de verdade",
+      text: "Fale com a gente pelo WhatsApp sempre que precisar.",
+    },
+  ];
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-12 sm:pt-16">
+      <h2 className="font-display text-center text-[26px] font-bold leading-tight text-[var(--vb-plum)] sm:text-4xl">
+        Por que comprar na <span className="italic text-primary">{BRAND.name}</span>
+      </h2>
+      <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+        {items.map(({ Icon, title, text }) => (
+          <div key={title} className="rounded-[22px] bg-card p-4 shadow-sm sm:p-5">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Icon className="h-5 w-5" strokeWidth={2.2} />
+            </span>
+            <p className="mt-3 text-sm font-extrabold text-[var(--vb-plum)] sm:text-base">
+              {title}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{text}</p>
+          </div>
+        ))}
+      </div>
+      {BRAND.brands.length > 0 && (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-center">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+            Marcas que você encontra aqui:
+          </span>
+          {BRAND.brands.map((b) => (
+            <span
+              key={b}
+              className="rounded-full border border-primary/25 bg-card px-3 py-1 text-xs font-bold text-[var(--vb-plum)]"
+            >
+              {b}
+            </span>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ----------------------------------- FAQ ---------------------------------- */
 
 function Faq() {
   const free = SHIPPING.find((s) => s.id === "gratis") ?? SHIPPING[0]!;
   const fast = SHIPPING.filter((s) => s.price_cents > 0);
   const items = [
     {
-      q: "O produto é original?",
-      a: "Sim. A byhappy é revendedora autorizada Happy Hair e envia somente produtos originais, direto para a sua casa.",
+      q: "Os produtos são originais?",
+      a: `Sim. A ${BRAND.name} é uma distribuidora e trabalha só com produtos originais, lacrados, enviados direto para a sua casa.`,
     },
     {
       q: "Quanto tempo demora para chegar?",
-      a: `Temos frete grátis para todo o Brasil, com prazo de ${free.minDays} a ${free.maxDays} dias úteis. Se quiser receber mais rápido, escolha no checkout: ${fast.map((s) => `${s.name} por ${brl(s.price_cents)} (${s.minDays} a ${s.maxDays} dias úteis)`).join(" ou ")}. O prazo conta a partir da confirmação do pagamento, e você acompanha tudo em "Rastrear pedido", no topo do site.`,
+      a: `Frete grátis para todo o Brasil, com prazo de ${free.minDays} a ${free.maxDays} dias úteis.${
+        fast.length
+          ? ` Se quiser receber mais rápido, escolha no checkout: ${fast.map((s) => `${s.name} por ${brl(s.price_cents)} (${s.minDays} a ${s.maxDays} dias úteis)`).join(" ou ")}.`
+          : ""
+      } O prazo conta a partir da confirmação do pagamento, e você acompanha tudo em "Rastrear pedido", no topo do site.`,
     },
     {
-      q: "Como tomar o Happy Hair?",
-      a: "1 cápsula por dia, de preferência junto com uma refeição e um copo de água. Cada pote tem 30 cápsulas e dura 30 dias. Para os demais produtos (colágeno, melatonina e creatina), siga as orientações do rótulo.",
+      q: "Qual kit devo escolher?",
+      a: "Para a maioria das pessoas, o kit de 3 potes (90 dias) é o ideal: é o tempo de uso contínuo recomendado e sai mais barato por dia que o pote avulso.",
     },
     {
       q: "Em quanto tempo vejo resultado?",
-      a: "Cada organismo responde de um jeito, e os resultados variam de pessoa para pessoa. Por ser um suplemento, o ideal é manter o uso diário e contínuo — por isso recomendamos os kits de 90 dias ou mais.",
+      a: "Cada organismo responde de um jeito e os resultados variam de pessoa para pessoa. Suplemento funciona com uso diário e contínuo — siga sempre a orientação do rótulo.",
     },
     {
       q: "Pagar com PIX é seguro?",
       a: "Sim. Você paga pelo app do seu banco, lendo o QR Code ou usando o código Copia e Cola gerado no checkout. A confirmação é automática e aparece na tela em poucos segundos.",
     },
     {
-      q: "Posso pagar com cartão ou boleto?",
-      a: "No momento as vendas são somente por PIX — é o que nos permite oferecer os descontos dos kits e a aprovação imediata do pedido.",
-    },
-    {
       q: "Ainda tenho dúvidas. Como falo com vocês?",
-      a: "É só tocar no botão verde do WhatsApp, no canto da tela. Atendemos de segunda a sexta, das 8h às 18h.",
+      a: "É só tocar no botão do WhatsApp, no canto da tela. Atendemos de segunda a sexta, das 8h às 18h.",
     },
   ];
   return (
-    <section id="faq" className="mx-auto max-w-3xl scroll-mt-28 px-4 py-12">
-      <h2 className="text-center text-2xl font-extrabold md:text-3xl">Perguntas frequentes</h2>
-      <div className="mt-6 divide-y rounded-2xl border bg-card">
+    <section id="faq" className="mx-auto max-w-3xl scroll-mt-28 px-4 pt-12 sm:pt-16">
+      <h2 className="font-display text-center text-[26px] font-bold text-[var(--vb-plum)] sm:text-4xl">
+        Perguntas <span className="italic text-primary">frequentes</span>
+      </h2>
+      <div className="mt-6 space-y-2.5">
         {items.map(({ q, a }) => (
-          <details key={q} className="group px-4 py-1 sm:px-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-3.5 text-sm font-semibold sm:text-base [&::-webkit-details-marker]:hidden">
+          <details key={q} className="group rounded-[18px] bg-card px-4 shadow-sm sm:px-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-4 text-sm font-bold text-[var(--vb-plum)] sm:text-base [&::-webkit-details-marker]:hidden">
               {q}
               <ChevronDown className="h-4 w-4 shrink-0 text-primary transition-transform group-open:rotate-180" />
             </summary>
@@ -225,42 +515,20 @@ function Faq() {
   );
 }
 
-function StorePage() {
-  const best = bestValueSlug();
-  const badgeFor = (slug: string): "recommended" | "best" | undefined =>
-    slug === RECOMMENDED_SLUG ? "recommended" : slug === best ? "best" : undefined;
+/* --------------------------------- Página --------------------------------- */
 
+function StorePage() {
+  const [active, setActive] = useState<CategoryId | null>(null);
   return (
     <div className="store-theme min-h-screen">
       <StoreHeader />
-      <PromoBar />
-      <div className="relative">
-        <img src={bannerAsset.url} alt="Promoção byhappy" className="w-full" />
-      </div>
-      <section className="mx-auto max-w-6xl px-4 pb-4 pt-8 text-center sm:pb-6 sm:pt-10">
-        <h1 className="text-2xl font-bold sm:text-3xl md:text-4xl">Kits Happy Hair com brindes grátis</h1>
-        <p className="mt-1.5 text-sm text-muted-foreground sm:mt-2 sm:text-base">Quanto maior o kit, maior o desconto — até 80% off.</p>
-      </section>
-      <main className="mx-auto max-w-6xl px-4 pb-6">
-        <h2 id="kits" className="mb-3 scroll-mt-28 text-lg font-bold sm:mb-4 sm:text-xl">Kits em destaque</h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {KITS.map((p) => <ProductCard key={p.slug} p={p} badge={badgeFor(p.slug)} />)}
-        </div>
-      </main>
-      <KitChooser recommended={RECOMMENDED_SLUG} />
-      <section className="mx-auto max-w-6xl px-4 pb-10">
-        <h2 className="mb-3 text-lg font-bold sm:mb-4 sm:text-xl">Produtos avulsos</h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {AVULSOS.map((p) => <ProductCard key={p.slug} p={p} />)}
-        </div>
-      </section>
-      <div id="resultados" className="scroll-mt-28">
-        <VideoSection />
-        <ReviewsSection />
-      </div>
+      <Hero />
+      <Objectives active={active} onPick={setActive} />
+      <KitsSection active={active} onPick={setActive} />
+      <HowToChoose />
+      <WhyUs />
       <Faq />
       <StoreFooter />
-      <SocialProof />
       <WhatsAppButton />
       <IdentifyModal />
       <JourneyTracker />

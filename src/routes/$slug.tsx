@@ -31,7 +31,7 @@ export const Route = createFileRoute("/$slug")({
     const img = p.images[0] ?? "";
     return {
       meta: [
-        { title: `${p.name} | byhappy` },
+        { title: `${p.name} | Vitta Bella` },
         { name: "description", content: desc },
         { property: "og:title", content: p.name },
         { property: "og:description", content: desc },

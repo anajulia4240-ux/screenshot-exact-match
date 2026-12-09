@@ -1,4 +1,4 @@
-/** Catálogo da byhappy — produtos Happy Hair (valores em centavos). */
+/** Catálogo da loja (valores em centavos). Os produtos atuais são provisórios até entrarem os novos. */
 export interface Product {
   slug: string;
   name: string;
@@ -52,6 +52,34 @@ export const PRODUCTS: Product[] = [
   { slug: "colageno-happy-collagen", name: "Colágeno com Ácido Hialurônico 1 Pote", price: 3990, compareAt: 11999, days: 30, image: "https://cdn.shopify.com/s/files/1/0556/0139/7873/files/1-colageno-happy_collagen.webp?v=1743380419" },
   { slug: "creatina-happy-creatine", name: "Creatina Monohidratada 100% Pura 300g", price: 3990, compareAt: 16999, days: 30, image: "https://cdn.shopify.com/s/files/1/0556/0139/7873/files/1-creatina-300g-1-happy-hair-happy-creatine_206fcc43-c316-4838-875b-7c3b105ee92d.webp?v=1743379787" },
 ];
+
+// ---------- Categorias por objetivo (vitrine da distribuidora) ----------
+export type CategoryId = "cabelo" | "pele" | "sono" | "energia";
+
+export const CATEGORIES: { id: CategoryId; label: string; emoji: string; blurb: string }[] = [
+  { id: "cabelo", label: "Cabelo e Unhas", emoji: "💇‍♀️", blurb: "Biotina, vitaminas e fios fortes" },
+  { id: "pele", label: "Pele e Colágeno", emoji: "✨", blurb: "Colágeno Verisol® e firmeza" },
+  { id: "sono", label: "Sono e Calma", emoji: "🌙", blurb: "Melatonina e noites tranquilas" },
+  { id: "energia", label: "Energia e Foco", emoji: "⚡", blurb: "Magnésio, creatina e disposição" },
+];
+
+const CATEGORY_WORDS: [CategoryId, RegExp][] = [
+  ["pele", /col[aá]geno|verisol|pele|hialur/i],
+  ["sono", /melatonina|sono|sleep|dreams|calm/i],
+  ["energia", /creatina|magn[eé]sio|cognitive|energia|foco|termo/i],
+  ["cabelo", /hair|cabelo|biotina|unha/i],
+];
+
+/** Categoria do produto pelo nome (vale também para os produtos criados no painel). */
+export function categoryOf(p: Pick<Product, "name">): CategoryId | null {
+  // O produto principal costuma vir primeiro no nome ("Kit Hair 3 Potes + Colágeno" = cabelo).
+  let best: { id: CategoryId; at: number } | null = null;
+  for (const [id, re] of CATEGORY_WORDS) {
+    const at = p.name.search(re);
+    if (at >= 0 && (!best || at < best.at)) best = { id, at };
+  }
+  return best?.id ?? null;
+}
 
 export const findProduct = (slug: string): Product | undefined => PRODUCTS.find((p) => p.slug === slug);
 

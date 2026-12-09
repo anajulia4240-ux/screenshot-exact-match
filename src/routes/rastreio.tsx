@@ -15,9 +15,9 @@ export const Route = createFileRoute("/rastreio")({
     typeof s.code === "string" && s.code.trim() ? { code: s.code.trim().toUpperCase().slice(0, 60) } : {},
   head: () => ({
     meta: [
-      { title: "Rastrear pedido — byhappy" },
-      { name: "description", content: "Acompanhe seu pedido byhappy pelo CPF ou pelo código de rastreio." },
-      { property: "og:title", content: "Rastrear pedido — byhappy" },
+      { title: "Rastrear pedido — Vitta Bella" },
+      { name: "description", content: "Acompanhe seu pedido Vitta Bella pelo CPF ou pelo código de rastreio." },
+      { property: "og:title", content: "Rastrear pedido — Vitta Bella" },
       { property: "og:description", content: "Consulte o status da sua entrega." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

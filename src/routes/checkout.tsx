@@ -1,3 +1,4 @@
+import { BrandWordmark } from "@/components/store/store-header";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { getSessionId, getTracking, track } from "@/lib/track";
@@ -72,9 +73,9 @@ async function copyText(text: string): Promise<boolean> {
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Carrinho e pagamento — byhappy" },
-      { name: "description", content: "Finalize seu pedido Happy Hair com pagamento via PIX." },
-      { property: "og:title", content: "Carrinho — byhappy" },
+      { title: "Carrinho e pagamento — Vitta Bella" },
+      { name: "description", content: "Finalize seu pedido Vitta Bella com pagamento via PIX." },
+      { property: "og:title", content: "Carrinho — Vitta Bella" },
       { property: "og:description", content: "Finalize seu pedido com PIX." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -860,7 +861,7 @@ function CheckoutPage() {
       return (
         <div className="mx-auto max-w-md rounded-3xl border bg-card p-8 text-center shadow-sm">
           <p className="text-lg font-bold">Seu carrinho está vazio</p>
-          <p className="mt-1 text-sm text-muted-foreground">Escolha seu kit Happy Hair e volte aqui para finalizar.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Escolha seu kit e volte aqui para finalizar.</p>
           <Button asChild className="mt-5 h-11 rounded-xl px-6 font-semibold">
             <Link to="/">Ver produtos</Link>
           </Button>
@@ -1326,8 +1327,8 @@ function CheckoutHeader() {
   return (
     <header className="border-b bg-card">
       <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-4">
-        <Link to="/" className="text-2xl font-extrabold tracking-tight text-primary">
-          byhappy
+        <Link to="/" aria-label="Vitta Bella">
+          <BrandWordmark className="text-[26px]" />
         </Link>
         <span className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success/10">
@@ -1385,7 +1386,7 @@ function CheckoutFooter() {
           ))}
         </ul>
         <p className="mt-5 text-center text-[11px] text-muted-foreground">
-          © {new Date().getFullYear()} byhappy • Todos os direitos reservados
+          © {new Date().getFullYear()} Vitta Bella • Todos os direitos reservados
         </p>
       </div>
     </footer>
