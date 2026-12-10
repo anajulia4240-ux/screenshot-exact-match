@@ -28,6 +28,25 @@ export function fbqTrackCustom(event: string, params?: Record<string, unknown>, 
   call("trackCustom", event, params ?? {}, opts?.eventID ? { eventID: opts.eventID } : undefined);
 }
 
+const VID_KEY = "byhappy_vid";
+/**
+ * ID anônimo e fixo do visitante (mesma chave criada no init do Pixel em __root.tsx).
+ * Vai como external_id em TODOS os eventos do navegador e também na CAPI,
+ * o que sobe a qualidade de correspondência mesmo antes da cliente se identificar.
+ */
+export function getVisitorId(): string | null {
+  try {
+    let v = localStorage.getItem(VID_KEY);
+    if (!v || !/^[a-z0-9-]{16,64}$/.test(v)) {
+      v = (crypto.randomUUID?.() ?? `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`).toLowerCase();
+      localStorage.setItem(VID_KEY, v);
+    }
+    return v;
+  } catch {
+    return null;
+  }
+}
+
 const low = (v: string) => v.trim().toLowerCase();
 const digits = (v: string) => v.replace(/\D/g, "");
 const plain = (v: string) => low(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
@@ -54,7 +73,9 @@ export function fbqIdentify(d: MatchInput): void {
   if (d.city) data["ct"] = plain(d.city);
   if (d.state) data["st"] = low(d.state);
   if (d.cep) data["zp"] = digits(d.cep);
-  if (d.cpf && digits(d.cpf)) data["external_id"] = digits(d.cpf);
+  // external_id = ID fixo do visitante (o mesmo desde o 1º PageView); o CPF vai junto na CAPI.
+  const vid = getVisitorId();
+  if (vid) data["external_id"] = vid;
   // Guarda para o init do Pixel em __root.tsx reaplicar em toda página (igual à Gummy).
   try {
     localStorage.setItem("byhappy_fb_am", JSON.stringify(data));

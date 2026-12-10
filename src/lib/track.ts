@@ -1,9 +1,13 @@
+import { getVisitorId } from "@/lib/fbq";
+
 const KEY = "byhappy_sid";
 /** Last-touch: troca quando chega clique/campanha nova (chave antiga mantida por compatibilidade). */
 const UTM_KEY = "byhappy_utm";
 /** First-touch: gravado uma vez, nunca sobrescrito. */
 const FIRST_KEY = "byhappy_utm_first";
 const FBC_KEY = "byhappy_fbc";
+/** Formato oficial: fb.<subdomínio>.<timestamp>.<fbclid> */
+const FBC_RE = /^fb\.\d\.\d{10,13}\.[A-Za-z0-9_-]+$/;
 
 /** Parâmetros aceitos da URL além de utm_* (mesmo conjunto da loja Gummy). */
 const TRACK_KEYS = [
@@ -76,7 +80,9 @@ function utms(): Record<string, string> {
       if (k.startsWith("utm_") || TRACK_KEYS.includes(k)) incoming[k] = v;
     });
     const found = sanitize(incoming);
-    if (found["fbclid"]) localStorage.setItem(FBC_KEY, `fb.1.${Date.now()}.${found["fbclid"]}`);
+    // fbc precisa do fbclid EXATO da URL (sem cortar nem mudar maiúsculas); o sanitize corta em 200.
+    const rawFbclid = (p.get("fbclid") ?? "").trim();
+    if (rawFbclid && /^[A-Za-z0-9_-]+$/.test(rawFbclid)) localStorage.setItem(FBC_KEY, `fb.1.${Date.now()}.${rawFbclid}`);
 
     // Snapshot anterior: localStorage ou, se o navegador limpou, o cookie de backup.
     let prev = readJson(UTM_KEY);
@@ -149,16 +155,20 @@ export function getTracking(): Tracking {
   const first = readJson(FIRST_KEY);
   const { page_url: firstPage = "", referrer: firstRef = "", ...firstUtms } = first;
   const out: Tracking = fillFromKnown({ ...firstUtms, ...last }, firstRef || document.referrer || "");
-  const fbc = localStorage.getItem(FBC_KEY) || readCookie("_fbc");
+  // _fbc do próprio Pixel é a fonte mais fiel; o nosso backup só entra se o cookie sumir.
+  const fbc = [readCookie("_fbc"), localStorage.getItem(FBC_KEY)].find((v) => !!v && FBC_RE.test(v));
   const fbp = readCookie("_fbp");
-  if (fbc) out["fbc"] = fbc;
-  if (fbp) out["fbp"] = fbp;
+  const vid = getVisitorId();
+  if (vid) out["vid"] = vid;
   for (const [k, v] of Object.entries(firstUtms)) out[`first_${k}`] = v;
   if (firstPage) out["first_page_url"] = firstPage;
   if (firstRef) out["first_referrer"] = firstRef;
   out["event_source_url"] = window.location.href;
   // O servidor aceita no máximo 300 caracteres por valor.
   for (const k of Object.keys(out)) out[k] = String(out[k]).slice(0, 300);
+  // fbc/fbp nunca são cortados: valor cortado vira "fbclid modificado" na Meta. Grande demais = não envia.
+  if (fbc && fbc.length <= 300) out["fbc"] = fbc;
+  if (fbp && fbp.length <= 300) out["fbp"] = fbp;
   return out;
 }
 

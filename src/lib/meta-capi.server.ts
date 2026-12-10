@@ -45,10 +45,14 @@ export async function sendMetaPurchase(order: CapiOrder): Promise<CapiResult> {
     await put("st", s(addr["state"]));
     await put("zp", s(addr["cep"]).replace(/\D/g, ""));
     await put("country", "br");
-    await put("external_id", cpf || order.id);
+    // external_id: ID do visitante (igual ao do Pixel no navegador) + CPF (ou id do pedido).
+    const extIds = [s(t["vid"]).toLowerCase(), cpf || order.id].filter(Boolean);
+    const external_id = await Promise.all([...new Set(extIds)].map((v) => sha(v)));
     const raw: Record<string, string> = {};
     if (s(t["fbp"])) raw["fbp"] = s(t["fbp"]);
-    if (s(t["fbc"])) raw["fbc"] = s(t["fbc"]);
+    // fbc vai cru e exato (nunca minúsculo/cortado); se vier fora do formato, melhor não mandar.
+    const fbc = typeof t["fbc"] === "string" ? t["fbc"] : "";
+    if (/^fb\.\d\.\d{10,13}\.[A-Za-z0-9_-]+$/.test(fbc)) raw["fbc"] = fbc;
     if (s(t["client_ip"])) raw["client_ip_address"] = s(t["client_ip"]);
     if (s(t["client_user_agent"])) raw["client_user_agent"] = s(t["client_user_agent"]);
     const items = Array.isArray(order.items) ? order.items : [];
@@ -62,7 +66,7 @@ export async function sendMetaPurchase(order: CapiOrder): Promise<CapiResult> {
           event_id: order.id,
           event_source_url: s(t["event_source_url"]) || "https://byhappyhair.lovable.app/checkout",
           action_source: "website",
-          user_data: { ...u, ...raw },
+          user_data: { ...u, ...(external_id.length ? { external_id } : {}), ...raw },
           custom_data: {
             currency: "BRL",
             value: order.total_cents / 100,
